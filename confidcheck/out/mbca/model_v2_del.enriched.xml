@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Itération n+1 : suppression du scénario os1 (oe1 y fait encore référence) --><Model name="LevelCrossing" iteration="2">
+  <OperationalObjective id="oe1" name="Sécuriser le passage à niveau" describedBy="#os1"/>
+  <ActivityFunction id="af1" name="Commander la barrière"/>
+  <InteractionExchange id="ie1" name="Ordre de fermeture" carries="#d1"/>
+  <Data id="d1" name="Position du train" AssetConfidential="true"/>
+  <SecurityAnalysis id="sa1">
+    <Scenario id="os2" name="Scénario d'attaque : rejeu de l'ordre" involves="#ie1"/>
+  </SecurityAnalysis>
+</Model>

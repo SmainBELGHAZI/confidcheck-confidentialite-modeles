@@ -1,0 +1,45 @@
+{
+  "context": {
+    "enriched": [
+      "model_v1_p1.xml"
+    ],
+    "new": "model_v2_rename.xml",
+    "xsd_p": "level_p.xsd",
+    "xsd_p1": "level_p1.xsd"
+  },
+  "status": "À REVOIR",
+  "stats": {
+    "xsd_delta_kinds": [
+      "SecurityAnalysis",
+      "SecurityIncident"
+    ],
+    "xsd_delta_attrs": [
+      "Data@AssetConfidential"
+    ],
+    "elements_v_n": 5,
+    "elements_v_n+1": 5,
+    "added": 0,
+    "deleted": 0,
+    "modified": 1,
+    "annotations": 3,
+    "kept": 3,
+    "orphans": 0,
+    "propagated": 0
+  },
+  "validation": {
+    "model_v1_p1.xml": "valide",
+    "model_v2_rename.xml": "valide",
+    "model_v2_rename.enriched.xml": "valide"
+  },
+  "findings": [
+    {
+      "severity": "WARNING",
+      "rule": "TARGET-MODIFIED",
+      "message": "Annotation @AssetConfidential=true : sa cible Data 'Position GPS du train' [d1] a été modifiée (nom 'Position du train'→'Position GPS du train'). Annotation reportée, à revalider.",
+      "element": "d1"
+    }
+  ],
+  "outputs": [
+    "out/mbca\\model_v2_rename.enriched.xml"
+  ]
+}

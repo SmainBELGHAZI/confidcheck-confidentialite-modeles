@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Quarantine source="SmokeDetector_M1''.capella"><SecurityIncident id="SI1" name="Neutralisation de l'alarme lumineuse (déni de service)" occursAs="#8b19b471-aee9-4e1a-89e1-2084105e1a4e" severity="high"/>
+  </Quarantine>

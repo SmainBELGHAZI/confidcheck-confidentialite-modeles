@@ -1,0 +1,52 @@
+{
+  "context": {
+    "enriched": [
+      "model_v1_p1.xml"
+    ],
+    "new": "model_v2_del.xml",
+    "xsd_p": "level_p.xsd",
+    "xsd_p1": "level_p1.xsd"
+  },
+  "status": "REJETÉ",
+  "stats": {
+    "xsd_delta_kinds": [
+      "SecurityAnalysis",
+      "SecurityIncident"
+    ],
+    "xsd_delta_attrs": [
+      "Data@AssetConfidential"
+    ],
+    "elements_v_n": 5,
+    "elements_v_n+1": 4,
+    "added": 0,
+    "deleted": 1,
+    "modified": 0,
+    "annotations": 3,
+    "kept": 2,
+    "orphans": 1,
+    "propagated": 0
+  },
+  "validation": {
+    "model_v1_p1.xml": "valide",
+    "model_v2_del.xml": "valide",
+    "model_v2_del.enriched.xml": "valide"
+  },
+  "findings": [
+    {
+      "severity": "ERROR",
+      "rule": "ORPHAN",
+      "message": "Annotation SecurityIncident [fe1] : sa cible Scenario 'Passage d'un train' [os1] a été supprimée à l'itération n+1. L'analyse de sécurité correspondante doit être revue.",
+      "element": "fe1"
+    },
+    {
+      "severity": "WARNING",
+      "rule": "DANGLING-REF",
+      "message": "OperationalObjective 'Sécuriser le passage à niveau' [oe1] référence un élément inexistant [os1] (suppression incomplète ?)",
+      "element": "oe1"
+    }
+  ],
+  "outputs": [
+    "out/mbca\\model_v2_del.enriched.xml",
+    "out/mbca\\model_v2_del.quarantine.xml"
+  ]
+}

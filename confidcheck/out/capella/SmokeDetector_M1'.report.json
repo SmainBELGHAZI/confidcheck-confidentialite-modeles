@@ -1,0 +1,52 @@
+{
+  "context": {
+    "enriched": [
+      "SmokeDetector_M1.capella",
+      "SmokeDetector_M1.security.xml"
+    ],
+    "new": "SmokeDetector_M1'.capella",
+    "xsd_p": "capella_p.xsd",
+    "xsd_p1": "capella_p1.xsd"
+  },
+  "status": "À REVOIR",
+  "stats": {
+    "xsd_delta_kinds": [
+      "AssetConfidential",
+      "SecurityIncident",
+      "SecurityModel"
+    ],
+    "xsd_delta_attrs": [],
+    "elements_v_n": 452,
+    "elements_v_n+1": 454,
+    "added": 2,
+    "deleted": 0,
+    "modified": 0,
+    "annotations": 5,
+    "kept": 5,
+    "orphans": 0,
+    "propagated": 2
+  },
+  "validation": {
+    "SmokeDetector_M1.capella": "racine hors XSD : contrôle par vocabulaire uniquement",
+    "SmokeDetector_M1.security.xml": "valide",
+    "SmokeDetector_M1'.capella": "racine hors XSD : contrôle par vocabulaire uniquement",
+    "SmokeDetector_M1'.security.xml": "valide"
+  },
+  "findings": [
+    {
+      "severity": "WARNING",
+      "rule": "PROPAGATED-LABEL",
+      "message": "Nouvel élément PhysicalFunction 'Test' [4f8155b3] à distance 2 de l'actif confidentiel PhysicalComponent 'Physical System' [a13046b7] : étiquette AssetConfidential=true proposée automatiquement (principe de précaution BLP), à confirmer par l'analyste sécurité.",
+      "element": "4f8155b3-0433-4cfe-aa25-ea24f9a30668"
+    },
+    {
+      "severity": "WARNING",
+      "rule": "PROPAGATED-LABEL",
+      "message": "Nouvel élément ComponentFunctionalAllocation [9d465c51] à distance 1 de l'actif confidentiel PhysicalComponent 'Physical System' [a13046b7] : étiquette AssetConfidential=true proposée automatiquement (principe de précaution BLP), à confirmer par l'analyste sécurité.",
+      "element": "9d465c51-03e6-4fb3-984c-a7751f404f0c"
+    }
+  ],
+  "outputs": [
+    "out/capella\\SmokeDetector_M1'.security.xml"
+  ]
+}

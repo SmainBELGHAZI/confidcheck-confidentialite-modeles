@@ -1,0 +1,22 @@
+# Environnements et caches
+.venv/
+venv/
+__pycache__/
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+.gradle/
+build/
+local.properties
+.env
+# Fichiers temporaires Office / système
+~$*
+~WRL*.tmp
+.DS_Store
+# Données lourdes non versionnées
+*.npy
+*.npz
+*.pickle
+*.pkl
+*.arrow

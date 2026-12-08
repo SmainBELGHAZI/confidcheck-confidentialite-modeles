@@ -1,0 +1,3 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Quarantine source="model_v2_del.xml"><SecurityIncident id="fe1" name="Usurpation de l'ordre de fermeture" occursAs="#os1" FE_Attribute="T"/>
+    </Quarantine>

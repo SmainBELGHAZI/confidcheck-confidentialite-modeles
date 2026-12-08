@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Métamodèle de l'ENCLAVE p+1 = vocabulaire Capella (inclus) + point de vue Cybersécurité.
+     Les informations de sécurité sont stockées dans un fichier « overlay » séparé qui référence
+     les éléments Capella par leur identifiant (« #uuid ») : le fichier .capella n'est jamais modifié,
+     Capella reste utilisable tel quel (critère « Current modelling tools integration »). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="capella_p.xsd"/>
+  <xs:simpleType name="Refs"><xs:restriction base="xs:string">
+    <xs:pattern value="#[^ ]+( #[^ ]+)*"/></xs:restriction></xs:simpleType>
+  <xs:element name="SecurityModel">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="SecurityIncident">
+          <xs:complexType>
+            <xs:attribute name="id" type="xs:ID" use="required"/>
+            <xs:attribute name="name" type="xs:string" use="required"/>
+            <xs:attribute name="occursAs" type="Refs" use="required"/>
+            <xs:attribute name="severity">
+              <xs:simpleType><xs:restriction base="xs:string">
+                <xs:enumeration value="low"/><xs:enumeration value="medium"/>
+                <xs:enumeration value="high"/><xs:enumeration value="critical"/>
+              </xs:restriction></xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="AssetConfidential">
+          <xs:complexType>
+            <xs:attribute name="id" type="xs:ID" use="required"/>
+            <xs:attribute name="target" type="Refs" use="required"/>
+            <xs:attribute name="value" type="xs:boolean" default="true"/>
+            <xs:attribute name="origin" default="manual">
+              <xs:simpleType><xs:restriction base="xs:string">
+                <xs:enumeration value="manual"/><xs:enumeration value="propagated"/>
+              </xs:restriction></xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+      <xs:attribute name="id" type="xs:ID" use="required"/>
+      <xs:attribute name="baseModel" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

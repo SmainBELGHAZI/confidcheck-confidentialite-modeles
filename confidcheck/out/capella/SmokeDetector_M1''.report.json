@@ -1,0 +1,47 @@
+{
+  "context": {
+    "enriched": [
+      "SmokeDetector_M1.capella",
+      "SmokeDetector_M1.security.xml"
+    ],
+    "new": "SmokeDetector_M1''.capella",
+    "xsd_p": "capella_p.xsd",
+    "xsd_p1": "capella_p1.xsd"
+  },
+  "status": "REJETÉ",
+  "stats": {
+    "xsd_delta_kinds": [
+      "AssetConfidential",
+      "SecurityIncident",
+      "SecurityModel"
+    ],
+    "xsd_delta_attrs": [],
+    "elements_v_n": 452,
+    "elements_v_n+1": 436,
+    "added": 0,
+    "deleted": 16,
+    "modified": 0,
+    "annotations": 5,
+    "kept": 4,
+    "orphans": 1,
+    "propagated": 0
+  },
+  "validation": {
+    "SmokeDetector_M1.capella": "racine hors XSD : contrôle par vocabulaire uniquement",
+    "SmokeDetector_M1.security.xml": "valide",
+    "SmokeDetector_M1''.capella": "racine hors XSD : contrôle par vocabulaire uniquement",
+    "SmokeDetector_M1''.security.xml": "valide"
+  },
+  "findings": [
+    {
+      "severity": "ERROR",
+      "rule": "ORPHAN",
+      "message": "Annotation SecurityIncident [SI1] : sa cible FunctionalChain 'FunctionalChain 2' [8b19b471] a été supprimée à l'itération n+1. L'analyse de sécurité correspondante doit être revue.",
+      "element": "SI1"
+    }
+  ],
+  "outputs": [
+    "out/capella\\SmokeDetector_M1''.security.xml",
+    "out/capella\\SmokeDetector_M1''.quarantine.xml"
+  ]
+}

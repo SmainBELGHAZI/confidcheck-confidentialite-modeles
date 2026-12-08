@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Itération n+1 : ajout d'une donnée transportée par ie1 + ajout d'une fonction indépendante --><Model name="LevelCrossing" iteration="2">
+  <OperationalObjective id="oe1" name="Sécuriser le passage à niveau" describedBy="#os1"/>
+  <Scenario id="os1" name="Passage d'un train" involves="#af1 #ie1"/>
+  <ActivityFunction id="af1" name="Commander la barrière"/>
+  <InteractionExchange id="ie1" name="Ordre de fermeture" carries="#d1 #d2"/>
+  <Data id="d1" name="Position du train" AssetConfidential="true"/>
+  <Data id="d2" name="Vitesse du train" AssetConfidential="true"/>
+  <ActivityFunction id="af2" name="Afficher l'état de la barrière"/>
+  <SecurityAnalysis id="sa1">
+    <SecurityIncident id="fe1" name="Usurpation de l'ordre de fermeture" occursAs="#os1" FE_Attribute="T"/>
+    <Scenario id="os2" name="Scénario d'attaque : rejeu de l'ordre" involves="#ie1"/>
+  </SecurityAnalysis>
+</Model>

@@ -1,0 +1,279 @@
+% ===================================================================
+%  Article – Activité d'ingénierie appliquée à la recherche (ESIEE-IT)
+%  Problématique 1 : gestion de la confidentialité dans les outils de modélisation
+%  À compiler sous Overleaf (New Project > Upload > ce fichier + biblio.bib),
+%  Menu > Compiler : pdfLaTeX. Le template LNCS (llncs.cls) est fourni par Overleaf.
+% ===================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\emergencystretch=2em
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,breaklines=true,frame=single,
+        literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1 {ç}{{\c c}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1}
+
+\begin{document}
+
+\title{Report automatique et d\'etection d'incoh\'erences de l'information de s\'ecurit\'e
+dans un flot de conception syst\`eme it\'eratif multi-enclaves}
+\titlerunning{Confidentialit\'e et conception it\'erative multi-enclaves}
+
+\author{Smain Belghazi \and Pr\'enom2 Nom2 \and Pr\'enom3 Nom3}
+\authorrunning{S. Belghazi et al.}
+\institute{ESIEE-IT, Cycle ing\'enieur Data \& Intelligence Artificielle (ING5), France}
+
+\maketitle
+
+\begin{abstract}
+L'ing\'enierie syst\`eme bas\'ee sur les mod\`eles (MBSE) promeut un mod\`ele unique partag\'e par
+tous les acteurs. Or l'analyse de s\'ecurit\'e produit des informations (incidents, actifs
+confidentiels) qui ne doivent pas \^etre lisibles par l'ensemble des concepteurs.
+La s\'eparation en enclaves de confidentialit\'e appliquant les principes de Bell-LaPadula
+r\'esout le probl\`eme du stockage, mais cr\'ee une difficult\'e dans un cycle it\'eratif :
+\`a chaque nouvelle it\'eration du mod\`ele de conception (niveau $p$), l'analyse de s\'ecurit\'e
+(niveau $p+1$) doit \^etre report\'ee et ses incoh\'erences d\'etect\'ees. Nous proposons un outil
+g\'en\'erique qui (i)~d\'eduit le vocabulaire de s\'ecurit\'e en comparant les XSD des deux
+enclaves, (ii)~contr\^ole l'absence de fuite dans le mod\`ele de niveau $p$, (iii)~calcule un
+diff\'erentiel structurel par identifiant entre l'it\'eration $n$ enrichie et l'it\'eration $n+1$,
+(iv)~classe les incoh\'erences (annotations orphelines, cibles modifi\'ees, r\'ef\'erences
+pendantes) et (v)~r\'eg\'en\`ere automatiquement le mod\`ele de niveau $p+1$ en propageant
+les \'etiquettes de confidentialit\'e aux nouveaux \'el\'ements. Le d\'emonstrateur est \'evalu\'e
+sur un exemple issu du m\'etamod\`ele MBCA et sur un mod\`ele Capella~7 fourni
+(\emph{SmokeDetector}, 452~\'el\'ements, $\approx$\,10~ms par it\'eration).
+\keywords{MBSE \and Capella \and Confidentialit\'e \and Bell-LaPadula \and
+Diff\'erenciation de mod\`eles \and XMI/XSD}
+\end{abstract}
+
+% -------------------------------------------------------------------
+\section{Besoin initial et probl\'ematique induite}
+L'INCOSE recommande de passer d'une ing\'enierie dirig\'ee par les documents \`a une
+ing\'enierie dirig\'ee par les mod\`eles, o\`u un mod\`ele unique (SysML, Capella, Cameo\ldots)
+est partag\'e par le client, l'architecte, les ing\'enieurs syst\`eme, l'IVVQ ou l'expert
+s\'ecurit\'e~\cite{morlet2022}. Ce partage apporte coh\'erence et notification des changements,
+mais pose la question de la \textbf{confidentialit\'e des \'el\'ements de mod\'elisation} : les
+r\'esultats d'une analyse de risque cyber (sc\'enarios d'attaque, actifs sensibles) ne doivent
+\^etre accessibles qu'aux personnes habilit\'ees.
+
+La solution de r\'ef\'erence pr\'esent\'ee en cours s\'epare le mod\`ele en \emph{enclaves}
+de niveau de confiance croissant et applique Bell-LaPadula~\cite{blp1973} :
+\emph{simple security} (pas de lecture vers le haut) et \emph{$\star$-property} (pas d'\'ecriture
+vers le bas). L'\'equipe de conception travaille dans l'enclave $n$ ; le mod\`ele est transf\'er\'e
+vers l'enclave $n+1$ o\`u l'analyste s\'ecurit\'e l'enrichit, avec un m\'etamod\`ele \'etendu
+(ex.~\texttt{SecurityIncident}, attribut \texttt{AssetConfidential}~\cite{foisil2021}).
+
+\textbf{Probl\'ematique.} Le flot de conception est it\'eratif : l'enclave $n$ produit une
+it\'eration $n+1$ du mod\`ele sans voir les informations de s\'ecurit\'e. Deux questions se
+posent alors (\'etape~6 du processus) :
+\begin{enumerate}
+\item \emph{Comment reporter automatiquement} les informations de niveau $p+1$ de
+l'it\'eration $n$ sur l'it\'eration $n+1$ ?
+\item \emph{Comment d\'etecter les incoh\'erences} entre deux it\'erations (\'el\'ement annot\'e
+supprim\'e, modifi\'e, nouvel \'el\'ement sensible non analys\'e) ?
+\end{enumerate}
+Les crit\`eres d'\'evaluation impos\'es sont : confidentialit\'e, int\'egrit\'e, coh\'erence ;
+absence de fuite ; confidentialit\'e du stockage ; absence d'\'etiquetage manuel ;
+compatibilit\'e avec un flot it\'eratif ; g\'en\'ericit\'e ; int\'egration aux outils existants.
+
+% -------------------------------------------------------------------
+\section{\'Etat de l'art et limitations}
+\textbf{Mod\`eles de contr\^ole d'acc\`es.} Bell-LaPadula~\cite{blp1973} prot\`ege la
+confidentialit\'e, Biba~\cite{biba1977} son dual l'int\'egrit\'e (pas d'\'ecriture vers le
+haut, pas de lecture vers le bas). Ces mod\`eles d\'efinissent \emph{qui} peut lire/\'ecrire
+mais ne disent rien de l'\'evolution du contenu entre deux versions.
+
+\textbf{S\'ecurit\'e dirig\'ee par les mod\`eles.} UMLsec~\cite{jurjens2002} et
+SecureUML~\cite{secureuml2002} int\`egrent des propri\'et\'es de s\'ecurit\'e dans le mod\`ele
+via des st\'er\'eotypes. MBRASec~\cite{foisil2021} propose un m\'etamod\`ele (MBCA) liant
+actifs, menaces, sc\'enarios et incidents \`a l'architecture. Dans ces approches les
+informations de s\'ecurit\'e sont \emph{dans} le mod\`ele : elles sont visibles de tous les
+utilisateurs de l'outil, ce qui contredit l'exigence de stockage confidentiel.
+
+\textbf{Mod\'elisation collaborative s\'ecuris\'ee.} Debreceni et al.~\cite{debreceni2019}
+filtrent des vues du mod\`ele par r\`egles d'acc\`es fines et r\'epercutent les modifications
+par transformations bidirectionnelles. L'approche est puissante mais suppose un serveur de
+mod\`eles commun et des r\`egles d'acc\`es \'ecrites \`a la main (\'etiquetage manuel), et elle
+n'est pas native dans Capella.
+
+\textbf{Diff\'erenciation de mod\`eles.} Kolovos et al.~\cite{kolovos2009} distinguent la
+mise en correspondance par identifiants statiques, par signature, par similarit\'e ou
+sp\'ecifique au langage. Les identifiants statiques (UUID XMI) sont fiables et rapides
+lorsque l'outil les conserve, ce qui est le cas de Capella~\cite{roques2016}.
+
+\textbf{Limitations.} Aucune de ces approches ne traite \`a la fois : (a)~un stockage
+s\'epar\'e par enclave ; (b)~le report automatique de l'analyse de s\'ecurit\'e d'une
+it\'eration \`a l'autre ; (c)~l'\'etiquetage des \'el\'ements nouveaux sans intervention
+manuelle. C'est ce que vise notre contribution.
+
+% -------------------------------------------------------------------
+\section{Solution propos\'ee}
+\subsection{Principe}
+L'outil s'ex\'ecute \textbf{dans l'enclave $p+1$} : il lit le mod\`ele de niveau $p$ (lecture
+vers le bas autoris\'ee) et n'\'ecrit que des fichiers de niveau $p+1$ (aucune \'ecriture vers
+le bas). Il prend quatre entr\'ees (Fig.~\ref{fig:archi}) : $XSD_p$, $XSD_{p+1}$, le mod\`ele
+$V_n^{p+1}$ (it\'eration $n$ enrichie) et le mod\`ele $V_{n+1}^{p}$ (nouvelle it\'eration).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw,rounded corners,align=center,minimum height=7mm,fill=white},
+  arr/.style={-{Stealth},thick}]
+\node[box] (xp)  at (0,0)    {XSD $p$};
+\node[box] (xp1) at (1.9,0)  {XSD $p{+}1$};
+\node[box] (vn)  at (5.3,0)  {$V_n^{p+1}$\\(mod\`ele $+$ overlay)};
+\node[box,fill=blue!6] (vn1) at (9.6,-1.5) {$V_{n+1}^{p}$\\(nouvelle it\'eration)};
+\node[box] (delta) at (0.95,-1.5) {\textbf{Interface XSD}\\vocabulaire $p{+}1\setminus p$};
+\node[box,fill=red!8] (eng) at (5.3,-1.5) {\textbf{Moteur interne}\\
+ validation, fuite, projection,\\ diff par id, r\`egles, propagation};
+\node[box] (ihm) at (2.6,-3.1) {\textbf{IHM}\\rapport HTML/JSON};
+\node[box,fill=red!8] (out) at (6.2,-3.1) {$V_{n+1}^{p+1}$ r\'eg\'en\'er\'e\\$+$ quarantaine};
+\draw[arr] (xp)--(delta); \draw[arr] (xp1)--(delta); \draw[arr] (delta)--(eng);
+\draw[arr] (vn)--(eng); \draw[arr] (vn1)--node[above]{lecture}(eng);
+\draw[arr] (eng.south)++(0.9,0)--(out.north-|{$(eng.south)+(0.9,0)$}); \draw[arr] (eng.south)++(-0.9,0)|-(ihm.east);
+\begin{scope}[on background layer]
+\node[fill=red!4,draw=red!40,rounded corners,fit=(xp)(vn)(eng)(out)(ihm)(delta),inner sep=2.5mm,
+      label={[red!60!black]above left:Enclave $p+1$ (s\'ecurit\'e)}] {};
+\node[fill=blue!4,draw=blue!40,rounded corners,fit=(vn1),inner sep=2.5mm,
+      label={[blue!60!black]above:Enclave $p$}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{Architecture de l'outil (reprise de la d\'ecomposition \emph{Internal Engine /
+Interface XSD / IHM}). Seule $V_{n+1}^{p}$ provient de l'enclave $p$.}
+\label{fig:archi}
+\end{figure}
+
+\subsection{\'Etapes}
+\textbf{(1) Delta de m\'etamod\`eles.} Chaque XSD est r\'eduit \`a un vocabulaire
+$\mathcal{V}=\{\text{type}\mapsto\text{attributs}\}$ (inclusions, extensions et groupes
+d'attributs r\'esolus). Le delta comprend les \emph{types} propres \`a $p+1$
+($\mathcal{K}_\Delta=\mathrm{dom}\,\mathcal{V}_{p+1}\setminus\mathrm{dom}\,\mathcal{V}_p$) et
+les \emph{attributs greff\'es} sur des types existants
+($\mathcal{A}_\Delta=\{(k,a)\mid a\in\mathcal{V}_{p+1}(k)\setminus\mathcal{V}_p(k)\}$).
+Aucun nom n'est cod\'e en dur : le vocabulaire de s\'ecurit\'e est \emph{d\'eduit}.
+
+\textbf{(2) Validation et contr\^ole de fuite.} $V_{n+1}^p$ est valid\'e contre $XSD_p$ quand sa
+racine y est d\'eclar\'ee. Ind\'ependamment, tout \'el\'ement de type $\in\mathcal{K}_\Delta$ ou
+contenu dans un tel \'el\'ement, et tout attribut de $\mathcal{A}_\Delta$, est une \textbf{fuite}
+(violation de la $\star$-property) : le report est alors refus\'e.
+
+\textbf{(3) Projection.} $V_n^{p+1}$ est s\'epar\'e en une \emph{base} (\'el\'ements de niveau
+$p$) et un ensemble d'\emph{annotations} : \'el\'ements de niveau $p+1$ avec leurs cibles
+(r\'ef\'erences \texttt{\#id} vers la base) et attributs de $\mathcal{A}_\Delta$. Un \'el\'ement
+d'un type de niveau $p$ cr\'e\'e par l'analyste (ex. sc\'enario d'attaque) est reconnu par sa
+contenance dans un conteneur de niveau $p+1$.
+
+\textbf{(4) Diff\'erentiel.} Les mod\`eles sont vus comme des graphes (n\oe uds identifi\'es,
+r\'ef\'erences, contenance). Avec $B$ les identifiants de la base et $N$ ceux de $V_{n+1}^p$ :
+ajouts $N\setminus B$, suppressions $B\setminus N$, modifications : identifiants communs
+dont la signature (type, nom, attributs hors $\mathcal{A}_\Delta$, r\'ef\'erences, parent)
+diff\`ere.
+
+\textbf{(5) R\`egles d'incoh\'erence.} \texttt{ORPHAN} (erreur) : une annotation vise un \'el\'ement
+supprim\'e ; elle est retir\'ee du mod\`ele et plac\'ee en quarantaine. \texttt{TARGET-MODIFIED}
+(avertissement) : la cible a chang\'e, l'annotation est report\'ee mais \`a revalider.
+\texttt{DANGLING-REF} : nouvelle r\'ef\'erence pendante. \texttt{NEW-ELEMENT}/\texttt{MODIFIED}
+(info) : changements hors p\'erim\`etre s\'ecurit\'e.
+
+\textbf{(6) Propagation sans \'etiquetage manuel.} Un parcours en largeur sur le graphe
+non orient\'e des r\'ef\'erences, depuis chaque actif confidentiel, marque les \emph{nouveaux}
+\'el\'ements \`a distance $\le d$ (par d\'efaut $d=2$). Conform\'ement au principe de pr\'ecaution
+de Bell-LaPadula, ils re\c{c}oivent automatiquement l'\'etiquette \texttt{AssetConfidential}
+(\texttt{origin="propagated"}), que l'analyste confirme ou lève.
+
+\textbf{(7) Report automatique.} L'outil r\'eg\'en\`ere $V_{n+1}^{p+1}$ : annotations conserv\'ees,
+orphelines retir\'ees, \'etiquettes propag\'ees ajout\'ees ; le r\'esultat est revalid\'e contre
+$XSD_{p+1}$. Pour Capella, l'information de s\'ecurit\'e est stock\'ee dans un fichier
+\emph{overlay} s\'epar\'e qui r\'ef\'erence les UUID : le \texttt{.capella} n'est jamais modifi\'e.
+
+% -------------------------------------------------------------------
+\section{Mise en \oe uvre et r\'esultats}
+Le d\'emonstrateur (\emph{confidcheck}, Python~3 + lxml, $\approx$\,750 lignes) fournit une
+interface en ligne de commande, un rapport HTML/JSON et 15~tests automatis\'es.
+
+\subsection{Exemple simple}
+Un mod\`ele de passage \`a niveau instancie l'extrait MBCA du cours : objectif
+\texttt{oe1}, sc\'enario \texttt{os1}, fonction \texttt{af1}, \'echange \texttt{ie1} portant la
+donn\'ee \texttt{d1}. L'enclave $p+1$ ajoute \texttt{d1@AssetConfidential=true}, l'incident
+\texttt{fe1} (\texttt{occursAs os1}) et un sc\'enario d'attaque \texttt{os2} visant \texttt{ie1}.
+Le delta d\'eduit est $\mathcal{K}_\Delta=\{$\texttt{SecurityAnalysis}, \texttt{SecurityIncident}$\}$,
+$\mathcal{A}_\Delta=\{(\texttt{Data},\texttt{AssetConfidential})\}$. Le Tab.~\ref{tab:mbca} r\'esume
+cinq it\'erations $n+1$.
+
+\begin{table}[t]
+\centering\caption{R\'esultats sur l'exemple simple (diff : ajouts/suppressions/modifications).}
+\label{tab:mbca}
+\small\begin{tabular}{@{}p{3.6cm}cp{5.1cm}l@{}}\toprule
+It\'eration $n+1$ & Diff & Constats & Statut\\\midrule
+identique & 0/0/0 & -- & coh\'erent\\
+ajout \texttt{d2} port\'ee par \texttt{ie1} + \texttt{af2} & 2/0/1 & \texttt{d2} \'etiquet\'ee auto. ; \texttt{os2} \`a revalider & \`a revoir\\
+suppression \texttt{os1} & 0/1/0 & \texttt{fe1} orphelin ; r\'ef. pendante \texttt{oe1} & rejet\'e\\
+renommage \texttt{d1} & 0/0/1 & \'etiquette de \texttt{d1} \`a revalider & \`a revoir\\
+\texttt{AssetConfidential} recopi\'e & -- & fuite + XSD$_p$ invalide, aucun fichier \'ecrit & rejet\'e\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Jeu de fichiers fourni (Capella 7)}
+Les fichiers \texttt{SmokeDetector\_M1}, \texttt{M1'} et \texttt{M1''} ne contiennent aucune
+information de s\'ecurit\'e. Nous avons r\'ealis\'e l'analyse de niveau $p+1$ de \texttt{M1}
+dans un overlay : deux incidents (\texttt{SI1} sur la cha\^ine fonctionnelle physique
+\og FunctionalChain~2 \fg, \texttt{SI2} sur la fonction \texttt{SwichOn}) et trois actifs
+confidentiels (\'echanges \og Smoke Alert \fg, \og System Powered On \fg, composant
+\og Physical System \fg). Le vocabulaire Capella (68 m\'etaclasses) forme $XSD_p$ ; $XSD_{p+1}$
+l'inclut et ajoute \texttt{SecurityModel}, \texttt{SecurityIncident}, \texttt{AssetConfidential}.
+
+\begin{table}[t]
+\centering\caption{R\'esultats sur le mod\`ele Capella \emph{SmokeDetector} (452 \'el\'ements).}
+\label{tab:capella}
+\small\begin{tabular}{@{}p{3.6cm}cp{5.1cm}l@{}}\toprule
+It\'eration $n+1$ & Diff & Constats & Statut\\\midrule
+\texttt{M1} (inchang\'e) & 0/0/0 & 5/5 annotations report\'ees & coh\'erent\\
+\texttt{M1'} : fonction \og Test \fg{} allou\'ee & 2/0/0 & 2 \'etiquettes propag\'ees (fonction, allocation) & \`a revoir\\
+\texttt{M1''} : cha\^ine 2 supprim\'ee & 0/16/0 & \texttt{SI1} orphelin $\to$ quarantaine, 4/5 report\'ees & rejet\'e\\
+\texttt{M1} + annotation coll\'ee & -- & fuite d\'etect\'ee, aucun fichier \'ecrit & rejet\'e\\\bottomrule
+\end{tabular}
+\end{table}
+
+Le Tab.~\ref{tab:capella} montre que la suppression de la cha\^ine fonctionnelle (16
+\'el\'ements : cha\^ine, implications, r\'ealisations, traces) est imm\'ediatement reli\'ee \`a
+l'incident qu'elle portait, et que la fonction \og Test \fg, allou\'ee au composant
+confidentiel, est \'etiquet\'ee sans intervention. En r\'einjectant la sortie comme entr\'ee
+de l'it\'eration suivante, l'outil conclut \`a la coh\'erence (7/7 annotations), ce qui valide
+le fonctionnement it\'eratif. Le temps de traitement est d'environ 10~ms par it\'eration.
+
+\subsection{\'Evaluation selon les crit\`eres}
+\textit{Confidentialit\'e/stockage} : l'information $p+1$ ne vit que dans l'enclave $p+1$
+(overlay) et l'outil n'\'ecrit jamais dans l'enclave $p$ (test d\'edi\'e).
+\textit{Absence de fuite} : r\`egle \texttt{LEAK} + validation $XSD_p$.
+\textit{Int\'egrit\'e/coh\'erence} : sortie revalid\'ee contre $XSD_{p+1}$, orphelins isol\'es.
+\textit{Pas d'\'etiquetage manuel} : propagation. \textit{Flot it\'eratif} : la sortie de
+l'it\'eration $n+1$ est l'entr\'ee de $n+2$. \textit{G\'en\'ericit\'e} : un m\^eme moteur traite
+un XML ad hoc et du XMI Capella. \textit{Int\'egration outil} : le \texttt{.capella} reste
+inchang\'e et ouvrable dans Capella.
+
+\textbf{Limites.} (i)~$XSD_p$ pour Capella d\'ecrit le vocabulaire, pas toute la structure ;
+une g\'en\'eration depuis les \texttt{.ecore} est n\'ecessaire en production. (ii)~La mise en
+correspondance par identifiant ne reconna\^it pas un \'el\'ement supprim\'e puis recr\'e\'e.
+(iii)~La propagation \`a distance fixe peut sur-\'etiqueter ; une pond\'eration par type de
+lien (allocation, \'echange) affinerait le r\'esultat. (iv)~Deux niveaux seulement ont \'et\'e
+test\'es ; le cas $k>2$ s'obtient en cha\^inant les paires $(p, p+1)$.
+
+% -------------------------------------------------------------------
+\section{Conclusion}
+Nous avons propos\'e et impl\'ement\'e une solution au report de l'analyse de s\'ecurit\'e dans
+un flot de conception it\'eratif cloisonn\'e par enclaves. En d\'eduisant le vocabulaire de
+s\'ecurit\'e de la comparaison des XSD, l'outil reste g\'en\'erique ; en travaillant sur les
+identifiants XMI, il d\'etecte les incoh\'erences entre it\'erations et r\'eg\'en\`ere le mod\`ele
+de niveau sup\'erieur sans \'etiquetage manuel. Les perspectives sont l'int\'egration sous
+forme de point de vue Capella, la g\'en\'eration des XSD depuis Ecore et une mise en
+correspondance par similarit\'e pour les \'el\'ements recr\'e\'es.
+
+\bibliographystyle{splncs04}
+\bibliography{biblio}
+\end{document}

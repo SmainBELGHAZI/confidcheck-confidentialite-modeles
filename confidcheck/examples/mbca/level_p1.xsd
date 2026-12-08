@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Métamodèle de l'ENCLAVE p+1 (analyse de sécurité) = métamodèle p
+     + SecurityIncident, + conteneur SecurityAnalysis, + attribut Data@AssetConfidential
+     (slide 28 du CM2, partie droite). -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:attributeGroup name="Identified">
+    <xs:attribute name="id" type="xs:ID" use="required"/>
+    <xs:attribute name="name" type="xs:string" use="required"/>
+  </xs:attributeGroup>
+  <xs:complexType name="ScenarioType"><xs:attributeGroup ref="Identified"/>
+    <xs:attribute name="involves" type="xs:string"/>
+    <xs:attribute name="describes" type="xs:string"/></xs:complexType>
+  <xs:element name="Model">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="OperationalObjective">
+          <xs:complexType><xs:attributeGroup ref="Identified"/>
+            <xs:attribute name="describedBy" type="xs:string"/></xs:complexType>
+        </xs:element>
+        <xs:element name="Scenario" type="ScenarioType"/>
+        <xs:element name="ActivityFunction">
+          <xs:complexType><xs:attributeGroup ref="Identified"/></xs:complexType>
+        </xs:element>
+        <xs:element name="InteractionExchange">
+          <xs:complexType><xs:attributeGroup ref="Identified"/>
+            <xs:attribute name="carries" type="xs:string"/></xs:complexType>
+        </xs:element>
+        <xs:element name="Data">
+          <xs:complexType><xs:attributeGroup ref="Identified"/>
+            <xs:attribute name="AssetConfidential" type="xs:boolean"/></xs:complexType>
+        </xs:element>
+        <xs:element name="SecurityAnalysis">
+          <xs:complexType>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+              <xs:element name="SecurityIncident">
+                <xs:complexType><xs:attributeGroup ref="Identified"/>
+                  <xs:attribute name="occursAs" type="xs:string"/>
+                  <xs:attribute name="FE_Attribute" type="xs:string"/></xs:complexType>
+              </xs:element>
+              <xs:element name="Scenario" type="ScenarioType"/>
+            </xs:choice>
+            <xs:attribute name="id" type="xs:ID" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+      <xs:attribute name="name" type="xs:string"/>
+      <xs:attribute name="iteration" type="xs:integer"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ENCLAVE p+1 – Analyse de sécurité de l'itération n (SmokeDetector_M1.capella).
+     Fichier stocké uniquement dans l'enclave p+1 ; il référence les éléments Capella par UUID. -->
+<SecurityModel id="sec-root" baseModel="SmokeDetector_M1.capella">
+  <!-- Incident : un attaquant neutralise la chaîne « mise sous tension -> alerte lumineuse » (PA) -->
+  <SecurityIncident id="SI1" name="Neutralisation de l'alarme lumineuse (déni de service)"
+      occursAs="#8b19b471-aee9-4e1a-89e1-2084105e1a4e" severity="high"/>
+  <!-- Incident : usurpation de la fonction physique SwichOn -->
+  <SecurityIncident id="SI2" name="Usurpation de la commande de mise sous tension"
+      occursAs="#b1ff0489-d80a-44df-9a89-13e5a15fed74" severity="medium"/>
+  <!-- Actifs confidentiels : ils révèlent la présence d'un incendie / l'occupation du logement -->
+  <AssetConfidential id="AC1" target="#1ab3f763-a18a-44f1-9926-58f10083bbd5" value="true"/>
+  <AssetConfidential id="AC2" target="#d319609f-52cb-4f36-bd7e-72c579d9db35" value="true"/>
+  <AssetConfidential id="AC3" target="#a13046b7-c953-4f96-88d3-ddef75fa988e" value="true"/>
+</SecurityModel>

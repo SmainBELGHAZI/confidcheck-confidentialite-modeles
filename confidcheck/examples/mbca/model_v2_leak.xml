@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Itération n+1 : un concepteur a recopié une information de sécurité (FUITE) -->
+<Model name="LevelCrossing" iteration="2">
+  <OperationalObjective id="oe1" name="Sécuriser le passage à niveau" describedBy="#os1"/>
+  <Scenario id="os1" name="Passage d'un train" involves="#af1 #ie1"/>
+  <ActivityFunction id="af1" name="Commander la barrière"/>
+  <InteractionExchange id="ie1" name="Ordre de fermeture" carries="#d1"/>
+  <Data id="d1" name="Position du train" AssetConfidential="true"/>
+</Model>
